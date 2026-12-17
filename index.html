@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QAZI HISOB</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f7f4;
+      color: #183c2a;
+    }
+    header {
+      background: #176b42;
+      color: white;
+      padding: 25px 20px;
+      border-radius: 0 0 22px 22px;
+    }
+    header h1 { margin: 0; font-size: 27px; }
+    header p { margin-bottom: 0; opacity: .85; }
+    main { padding: 20px; }
+    .card {
+      background: white;
+      padding: 20px;
+      margin-bottom: 15px;
+      border-radius: 16px;
+      box-shadow: 0 3px 12px #0000000d;
+    }
+    .number { font-size: 28px; font-weight: bold; }
+    button {
+      background: #176b42;
+      color: white;
+      border: 0;
+      padding: 13px;
+      border-radius: 10px;
+      width: 100%;
+      font-size: 16px;
+      margin-top: 10px;
+    }
+    input {
+      width: 100%;
+      padding: 13px;
+      margin-top: 10px;
+      border: 1px solid #ccc;
+      border-radius: 9px;
+      font-size: 16px;
+    }
+    h2 { font-size: 19px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>QAZI HISOB</h1>
+    <p>Ishlab chiqarish nazorat tizimi</p>
+  </header>
+
+  <main>
+    <div class="card">
+      <h2>Bugungi ishlab chiqarish</h2>
+      <div class="number" id="total">0 kg</div>
+      <p>Jami ishlab chiqarilgan qazi</p>
+    </div>
+
+    <div class="card">
+      <h2>Yangi ishlab chiqarish qo‘shish</h2>
+      <input id="worker" placeholder="Ishchi ismi">
+      <input id="weight" type="number" placeholder="Og‘irligi (kg)">
+      <button onclick="addProduction()">Saqlash</button>
+    </div>
+
+    <div class="card">
+      <h2>Ishlab chiqarish tarixi</h2>
+      <div id="history">Hozircha ma’lumot yo‘q</div>
+    </div>
+  </main>
+
+  <script>
+    let records = JSON.parse(localStorage.getItem("qaziRecords") || "[]");
+
+    function render() {
+      document.getElementById("total").textContent =
+        records.reduce((sum, r) => sum + r.weight, 0) + " kg";
+
+      document.getElementById("history").innerHTML =
+        records.length
+        ? records.map(r => `<p>${r.worker} — ${r.weight} kg</p>`).join("")
+        : "Hozircha ma’lumot yo‘q";
+    }
+
+    function addProduction() {
+      const worker = document.getElementById("worker").value.trim();
+      const weight = Number(document.getElementById("weight").value);
+
+      if (!worker || weight <= 0) {
+        alert("Ism va og‘irlikni to‘g‘ri kiriting!");
+        return;
+      }
+
+      records.push({worker, weight});
+      localStorage.setItem("qaziRecords", JSON.stringify(records));
+
+      document.getElementById("worker").value = "";
+      document.getElementById("weight").value = "";
+      render();
+      alert("Ma’lumot saqlandi!");
+    }
+
+    render();
+  </script>
+</body>
+</html>
